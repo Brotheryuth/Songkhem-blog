@@ -1,24 +1,24 @@
 ---
-import logoImg from '../../assets/logo.png';
-import { useTranslations, type Language } from '../../i18n/translations';
+import logoImg from "../../assets/logo.png";
+import { useTranslations, type Language } from "../../i18n/translations";
 
 interface Props {
   currentPath?: string;
   lang?: Language;
 }
 
-const { lang = 'en' } = Astro.props;
+const { lang = "en" } = Astro.props;
 const t = useTranslations(lang);
-const homePath = lang === 'km' ? '/km#hero' : '/#hero';
-const featuresPath = lang === 'km' ? '/km#features' : '/#features';
-const storiesPath = lang === 'km' ? '/km#stories' : '/#stories';
-const aboutPath = lang === 'km' ? '/km#about' : '/#about';
+const homePath = lang === "km" ? "/km#hero" : "/#hero";
+const featuresPath = lang === "km" ? "/km#features" : "/#features";
+const storiesPath = lang === "km" ? "/km#stories" : "/#stories";
+const aboutPath = lang === "km" ? "/km#about" : "/#about";
 
 const links = [
-  { href: homePath, target: 'hero', key: 'nav.home' },
-  { href: featuresPath, target: 'features', key: 'nav.features' },
-  { href: storiesPath, target: 'stories', key: 'nav.stories' },
-  { href: aboutPath, target: 'about', key: 'nav.about' },
+  { href: homePath, target: "hero", key: "nav.home" },
+  { href: featuresPath, target: "features", key: "nav.features" },
+  { href: storiesPath, target: "stories", key: "nav.stories" },
+  { href: aboutPath, target: "about", key: "nav.about" },
 ] as const;
 ---
 
@@ -31,24 +31,39 @@ const links = [
   </a>
 
   <div class="menu-anchor">
-    <button id="menu-toggle" class="menu-button" type="button" aria-expanded="false" aria-controls="site-menu">
-      <span class="menu-label" data-i18n="nav.menu">{t('nav.menu')}</span>
-      <span class="menu-icon" aria-hidden="true"><span></span><span></span></span>
+    <button
+      id="menu-toggle"
+      class="menu-button"
+      type="button"
+      aria-expanded="false"
+      aria-controls="site-menu"
+    >
+      <span class="menu-label" data-i18n="nav.menu">
+        {t("nav.menu")}
+      </span>
+      <span class="menu-icon" aria-hidden="true">
+        <span></span>
+        <span></span>
+      </span>
     </button>
 
     <div id="site-menu" class="menu-panel" hidden>
       <nav class="site-nav" aria-label="Main Navigation">
         <ul class="nav-list">
-          {
-            links.map((link, i) => (
-              <li>
-                <a href={link.href} class:list={['nav-link', { active: i === 0 }]} data-nav-target={link.target}>
-                  <span data-i18n={link.key}>{t(link.key)}</span>
-                  <span class="nav-num" aria-hidden="true">0{i + 1}</span>
-                </a>
-              </li>
-            ))
-          }
+          {links.map((link, i) => (
+            <li>
+              <a
+                href={link.href}
+                class:list={["nav-link", { active: i === 0 }]}
+                data-nav-target={link.target}
+              >
+                <span data-i18n={link.key}>{t(link.key)}</span>
+                <span class="nav-num" aria-hidden="true">
+                  0{i + 1}
+                </span>
+              </a>
+            </li>
+          ))}
         </ul>
       </nav>
 
@@ -60,8 +75,15 @@ const links = [
           aria-label="Switch language between English and Khmer"
           title="Switch language / ប្តូរភាសា"
         >
-          <svg class="nav-icon" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
-            <path d="M12.87 15.07l-2.54-2.51.03-.03c1.74-1.94 2.98-4.17 3.71-6.53H17V4h-7V2H8v2H1v1.99h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11.76-2.04zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2l-4.5-12zm-2.62 7l1.62-4.33L19.12 17h-3.24z"/>
+          <svg
+            class="nav-icon"
+            viewBox="0 0 24 24"
+            width="20"
+            height="20"
+            fill="currentColor"
+            aria-hidden="true"
+          >
+            <path d="M12.87 15.07l-2.54-2.51.03-.03c1.74-1.94 2.98-4.17 3.71-6.53H17V4h-7V2H8v2H1v1.99h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11.76-2.04zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2l-4.5-12zm-2.62 7l1.62-4.33L19.12 17h-3.24z" />
           </svg>
         </button>
 
@@ -72,14 +94,35 @@ const links = [
           aria-label="Toggle visual theme"
           title="Toggle Light / Dark / High Contrast mode"
         >
-          <svg class="theme-icon icon-light" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
-            <path d="M12 7c-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5zM2 13h2c.55 0 1-.45 1-1s-.45-1-1-1H2c-.55 0-1 .45-1 1s.45 1 1 1zm18 0h2c.55 0 1-.45 1-1s-.45-1-1-1h-2c-.55 0-1 .45-1 1s.45 1 1 1zM11 2v2c0 .55.45 1 1 1s1-.45 1-1V2c0-.55-.45-1-1-1s-1 .45-1 1zm0 18v2c0 .55.45 1 1 1s1-.45 1-1v-2c0-.55-.45-1-1-1s-1 .45-1 1zM5.99 4.58c-.39-.39-1.03-.39-1.41 0s-.39 1.03 0 1.41l1.06 1.06c.39.39 1.03.39 1.41 0s.39-1.03 0-1.41L5.99 4.58zm12.37 12.37c-.39-.39-1.03-.39-1.41 0s-.39 1.03 0 1.41l1.06 1.06c.39.39 1.03.39 1.41 0s.39-1.03 0-1.41l-1.06-1.06zm1.06-10.96c.39-.39.39-1.03 0-1.41s-1.03-.39-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06zM7.05 18.36l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06c.39-.39.39-1.03 0-1.41s-1.02-.39-1.41 0z"/>
+          <svg
+            class="theme-icon icon-light"
+            viewBox="0 0 24 24"
+            width="20"
+            height="20"
+            fill="currentColor"
+            aria-hidden="true"
+          >
+            <path d="M12 7c-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5zM2 13h2c.55 0 1-.45 1-1s-.45-1-1-1H2c-.55 0-1 .45-1 1s.45 1 1 1zm18 0h2c.55 0 1-.45 1-1s-.45-1-1-1h-2c-.55 0-1 .45-1 1s.45 1 1 1zM11 2v2c0 .55.45 1 1 1s1-.45 1-1V2c0-.55-.45-1-1-1s-1 .45-1 1zm0 18v2c0 .55.45 1 1 1s1-.45 1-1v-2c0-.55-.45-1-1-1s-1 .45-1 1zM5.99 4.58c-.39-.39-1.03-.39-1.41 0s-.39 1.03 0 1.41l1.06 1.06c.39.39 1.03.39 1.41 0s.39-1.03 0-1.41L5.99 4.58zm12.37 12.37c-.39-.39-1.03-.39-1.41 0s-.39 1.03 0 1.41l1.06 1.06c.39.39 1.03.39 1.41 0s.39-1.03 0-1.41l-1.06-1.06zm1.06-10.96c.39-.39.39-1.03 0-1.41s-1.03-.39-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06zM7.05 18.36l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06c.39-.39.39-1.03 0-1.41s-1.02-.39-1.41 0z" />
           </svg>
-          <svg class="theme-icon icon-dark" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
-            <path d="M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9 9-4.03 9-9c0-.46-.04-.92-.1-1.36-.98 1.37-2.58 2.26-4.4 2.26-2.98 0-5.4-2.42-5.4-5.4 0-1.81.89-3.42 2.26-4.4-.44-.06-.9-.1-1.36-.1z"/>
+          <svg
+            class="theme-icon icon-dark"
+            viewBox="0 0 24 24"
+            width="20"
+            height="20"
+            fill="currentColor"
+            aria-hidden="true"
+          >
+            <path d="M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9 9-4.03 9-9c0-.46-.04-.92-.1-1.36-.98 1.37-2.58 2.26-4.4 2.26-2.98 0-5.4-2.42-5.4-5.4 0-1.81.89-3.42 2.26-4.4-.44-.06-.9-.1-1.36-.1z" />
           </svg>
-          <svg class="theme-icon icon-contrast" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
-            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18V4c4.41 0 8 3.59 8 8s-3.59 8-8 8z"/>
+          <svg
+            class="theme-icon icon-contrast"
+            viewBox="0 0 24 24"
+            width="20"
+            height="20"
+            fill="currentColor"
+            aria-hidden="true"
+          >
+            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18V4c4.41 0 8 3.59 8 8s-3.59 8-8 8z" />
           </svg>
         </button>
 
@@ -90,7 +133,7 @@ const links = [
           rel="noopener noreferrer"
           data-i18n="hero.cta"
         >
-          {t('hero.cta')}
+          {t("hero.cta")}
         </a>
       </div>
     </div>
@@ -149,7 +192,9 @@ const links = [
   .brand-title {
     color: var(--md-sys-color-on-surface);
     font-size: 0.625rem;
+
     font-weight: 700;
+
     line-height: 1;
     letter-spacing: 0.32em;
     text-transform: uppercase;
@@ -200,11 +245,11 @@ const links = [
     transition: transform 0.25s ease;
   }
 
-  .menu-button[aria-expanded='true'] .menu-icon span:first-child {
+  .menu-button[aria-expanded="true"] .menu-icon span:first-child {
     transform: translateY(2.75px) rotate(45deg);
   }
 
-  .menu-button[aria-expanded='true'] .menu-icon span:last-child {
+  .menu-button[aria-expanded="true"] .menu-icon span:last-child {
     transform: translateY(-2.75px) rotate(-45deg);
   }
 
@@ -263,7 +308,12 @@ const links = [
 
   .nav-num {
     color: var(--md-sys-color-on-surface-variant);
-    font: 600 0.75rem/1 ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+    font:
+      600 0.75rem/1 ui-monospace,
+      "SFMono-Regular",
+      Menlo,
+      Consolas,
+      monospace;
     letter-spacing: 0.1em;
   }
 
@@ -304,7 +354,8 @@ const links = [
     color: var(--md-sys-color-on-surface);
   }
 
-  :global(:root:not([data-theme="dark"]):not([data-theme="contrast"])) .icon-light {
+  :global(:root:not([data-theme="dark"]):not([data-theme="contrast"]))
+    .icon-light {
     display: block;
   }
 
@@ -315,7 +366,7 @@ const links = [
 
   :global([data-theme="contrast"]) .icon-contrast {
     display: block;
-    color: #FFFF00 !important;
+    color: #ffff00 !important;
   }
 
   .app-button {
@@ -342,16 +393,16 @@ const links = [
   :global([data-theme="contrast"]) .nav-link,
   :global([data-theme="contrast"]) .nav-num,
   :global([data-theme="contrast"]) .nav-icon {
-    color: #FFFF00;
+    color: #ffff00;
   }
 
   :global([data-theme="contrast"]) .menu-button,
   :global([data-theme="contrast"]) .menu-panel,
   :global([data-theme="contrast"]) .icon-button,
   :global([data-theme="contrast"]) .app-button {
-    border: 2px solid #FFFF00;
+    border: 2px solid #ffff00;
     background-color: #000000;
-    color: #FFFF00;
+    color: #ffff00;
     backdrop-filter: none;
     box-shadow: none;
   }
@@ -362,7 +413,7 @@ const links = [
 
   :global([data-theme="contrast"]) .nav-link.active,
   :global([data-theme="contrast"]) .nav-link:hover {
-    background-color: #FFFF00;
+    background-color: #ffff00;
     color: #000000;
   }
 
@@ -374,23 +425,30 @@ const links = [
 
 <script>
   // The menu: opens under its button, closes on Escape, a click outside, or choosing a page
-  const button = document.getElementById('menu-toggle');
-  const panel = document.getElementById('site-menu');
+  const button = document.getElementById("menu-toggle");
+  const panel = document.getElementById("site-menu");
 
   if (button && panel) {
     const setOpen = (open: boolean, focusButton = false) => {
       panel.hidden = !open;
-      button.setAttribute('aria-expanded', String(open));
-      if (open) panel.querySelector<HTMLElement>('.nav-link')?.focus();
+      button.setAttribute("aria-expanded", String(open));
+      if (open) panel.querySelector<HTMLElement>(".nav-link")?.focus();
       else if (focusButton) button.focus();
     };
-    button.addEventListener('click', () => setOpen(panel.hidden));
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && !panel.hidden) setOpen(false, true);
+    button.addEventListener("click", () => setOpen(panel.hidden));
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !panel.hidden) setOpen(false, true);
     });
-    document.addEventListener('click', (e) => {
-      if (!panel.hidden && !button.contains(e.target as Node) && !panel.contains(e.target as Node)) setOpen(false);
+    document.addEventListener("click", (e) => {
+      if (
+        !panel.hidden &&
+        !button.contains(e.target as Node) &&
+        !panel.contains(e.target as Node)
+      )
+        setOpen(false);
     });
-    panel.querySelectorAll('.nav-link').forEach((link) => link.addEventListener('click', () => setOpen(false)));
+    panel
+      .querySelectorAll(".nav-link")
+      .forEach((link) => link.addEventListener("click", () => setOpen(false)));
   }
 </script>

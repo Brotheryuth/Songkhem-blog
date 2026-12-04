@@ -7,6 +7,9 @@ import keSprint from '../../assets/KE/sprint.png';
 import keUni from '../../assets/KE/Uni.png';
 import visit1 from '../../assets/SchoolVisit/visit1.png';
 import visit2 from '../../assets/SchoolVisit/visit2.png';
+import joyMoment from '../../assets/KE/Top10finalist/a-full-of-joy-momet.png';
+import holdingBanner from '../../assets/KE/Top10finalist/holding-finalist-banner.jpg';
+import groupAupp from '../../assets/KE/Top10finalist/groupphoto-with-AUPP-present.jpg';
 
 interface Props {
   lang?: Language;
@@ -20,6 +23,7 @@ const phases = [
   { tag: 'stories.stage1.tag', title: 'stories.stage1.title', photos: [interviewee1, interviewee2] },
   { tag: 'stories.stage2.tag', title: 'stories.stage2.title', photos: [keUni, keSprint] },
   { tag: 'stories.stage3.tag', title: 'stories.stage3.title', photos: [visit1, visit2] },
+  { tag: 'stories.stage4.tag', title: 'stories.stage4.title', photos: [joyMoment, holdingBanner, groupAupp] },
 ] as const;
 // Small blocks of the brand's colours that drift in with the photos
 const chips = [
@@ -134,13 +138,53 @@ const chips = [
         </div>
       </div>
     </article>
+
+    <!-- Journey Stage 4: Top 10 Finalist (Z-Shape: Visual Left | Content Right) -->
+    <article class="journey-row row-reverse">
+      <div class="journey-content">
+        <span class="journey-tag" data-i18n="stories.stage4.tag">{t('stories.stage4.tag')}</span>
+        <h3 class="journey-title" data-i18n="stories.stage4.title">{t('stories.stage4.title')}</h3>
+      </div>
+
+      <div class="journey-visual">
+        <div class="gallery-grid trio-photos">
+          <figure class="photo-card">
+            <img
+              src={joyMoment.src}
+              alt="SongKhem team cheering during the Unipreneur Top 10 finalist announcement"
+              loading="lazy"
+              width={joyMoment.width}
+              height={joyMoment.height}
+            />
+          </figure>
+          <figure class="photo-card">
+            <img
+              src={holdingBanner.src}
+              alt="SongKhem team holding the Unipreneur Top 10 finalist banner on stage"
+              loading="lazy"
+              width={holdingBanner.width}
+              height={holdingBanner.height}
+            />
+          </figure>
+          <figure class="photo-card">
+            <img
+              src={groupAupp.src}
+              alt="SongKhem team group photo with organizer presenting the finalist board"
+              loading="lazy"
+              width={groupAupp.width}
+              height={groupAupp.height}
+            />
+          </figure>
+        </div>
+      </div>
+    </article>
   </div>
 
   <!-- Scroll story (wide screens, motion welcome): a pinned stage the photos fly into. A visual copy of the
        content above, which stays in the page for screen readers. -->
   <div class="st-track" data-st-track>
     <div class="st-stage" data-st-stage aria-hidden="true">
-      <div class="st-dots"><span data-st-dot></span><span data-st-dot></span><span data-st-dot></span></div>
+      <div class="st-dots">{phases.map(() => <span data-st-dot />)}</div>
       <div class="st-intro" data-st-intro>
         <span class="stories-badge" data-i18n="stories.badge">{t('stories.badge')}</span>
         <p class="st-intro-title" data-i18n="stories.title">{t('stories.title')}</p>
@@ -157,9 +201,9 @@ const chips = [
       }
       {chips.map((chip) => <span class="st-chip" data-st-chip data-x={chip.x} data-y={chip.y} style={`background:${chip.c};width:${chip.w}px;height:${chip.h}px`} />)}
       {
-        phases.flatMap((phase) =>
-          phase.photos.map((photo) => (
-            <figure class="st-photo" data-st-photo data-aspect={(photo.width / photo.height).toFixed(4)}>
+        phases.flatMap((phase, pi) =>
+          phase.photos.map((photo, pj) => (
+            <figure class="st-photo" data-st-photo data-phase={pi} data-slot={pj} data-aspect={(photo.width / photo.height).toFixed(4)}>
               <img src={photo.src} alt="" loading="lazy" decoding="async" width={photo.width} height={photo.height} />
             </figure>
           ))
@@ -324,13 +368,22 @@ const chips = [
       order: 1;
     }
 
-    .dual-photos {
+    .dual-photos,
+    .trio-photos {
       grid-template-columns: 1fr 1fr;
       gap: var(--space-4);
     }
 
     .photo-card img {
       aspect-ratio: 4 / 3;
+    }
+
+    .trio-photos .photo-card:last-child {
+      grid-column: 1 / -1;
+    }
+
+    .trio-photos .photo-card:last-child img {
+      aspect-ratio: 3 / 2;
     }
   }
 
@@ -437,7 +490,7 @@ const chips = [
   .stories-section.is-live .st-track {
     display: block;
     position: relative;
-    height: 480vh;
+    height: 600vh;
   }
 
   .st-stage {
@@ -612,8 +665,10 @@ const chips = [
       window.innerHeight >= 560 &&
       (html.getAttribute('data-theme') || 'light') !== 'contrast';
 
-    // When each phase begins (its two photos then arrive a little apart)
-    const START = [0.1, 0.38, 0.66];
+    // When each phase begins (its photos then arrive a little apart)
+    const START = [0.08, 0.3, 0.52, 0.74];
+    const photoMeta = photos.map((el) => ({ k: Number(el.dataset.phase), j: Number(el.dataset.slot) }));
+    const byPhase = phases.map((_, k) => photos.filter((__, idx) => photoMeta[idx].k === k));
     type Place = { x: number; y: number; h: number; r: number };
     let featured: Place[] = [];
     let resting: Place[] = [];
@@ -625,33 +680,55 @@ const chips = [
       section.style.setProperty('--st-top', `${header?.offsetHeight ?? 0}px`);
       W = stage.clientWidth;
       H = stage.clientHeight;
-      // Featured: the phase's two photos large on the right, the second a little lower and overlapping
+      const room = W * 0.49; // clear of the dots on the right edge
+      // Featured: each phase's photos arranged on the right side of the stage
       featured = [];
-      for (let k = 0; k < 3; k++) {
-        const [a, b] = [photos[k * 2], photos[k * 2 + 1]].map((el) => Number(el.dataset.aspect));
-        let hA = H * 0.46;
-        let hB = H * 0.38;
-        const room = W * 0.49; // clear of the dots on the right edge
-        let total = hA * a + hB * b * 0.92;
-        if (total > room) {
-          hA *= room / total;
-          hB *= room / total;
-          total = room;
+      for (let k = 0; k < byPhase.length; k++) {
+        const group = byPhase[k];
+        const aspects = group.map((el) => Number(el.dataset.aspect));
+        if (group.length === 2) {
+          const [a, b] = aspects;
+          let hA = H * 0.46;
+          let hB = H * 0.38;
+          let total = hA * a + hB * b * 0.92;
+          if (total > room) {
+            hA *= room / total;
+            hB *= room / total;
+            total = room;
+          }
+          const left = W * 0.43 + (room - total) / 2;
+          const wA = hA * a;
+          const wB = hB * b;
+          featured.push({ x: left + wA / 2, y: H * 0.42, h: hA, r: -1.5 });
+          featured.push({ x: left + wA - wB * 0.08 + wB / 2, y: H * 0.6, h: hB, r: 2 });
+        } else {
+          const [a, b, c] = aspects;
+          let hA = H * 0.33;
+          let hB = H * 0.31;
+          let hC = H * 0.37;
+          const topW = hA * a + hB * b * 0.94;
+          const botW = hC * c;
+          const fit = Math.min(1, room / Math.max(topW, botW));
+          hA *= fit;
+          hB *= fit;
+          hC *= fit;
+          const wA = hA * a;
+          const wB = hB * b;
+          const left = W * 0.43 + (room - (wA + wB * 0.94)) / 2;
+          featured.push({ x: left + wA / 2, y: H * 0.32, h: hA, r: -2 });
+          featured.push({ x: left + wA - wB * 0.06 + wB / 2, y: H * 0.36, h: hB, r: 2.2 });
+          featured.push({ x: W * 0.43 + room / 2 + W * 0.01, y: H * 0.69, h: hC, r: -1 });
         }
-        const left = W * 0.43 + (room - total) / 2;
-        const wA = hA * a;
-        featured.push({ x: left + wA / 2, y: H * 0.42, h: hA, r: -1.5 });
-        const wB = hB * b;
-        featured.push({ x: left + wA - wB * 0.08 + wB / 2, y: H * 0.6, h: hB, r: 2 });
       }
       // Resting: earlier phases settle small along the top and bottom edges, clear of the text and photos
       resting = [
-        { x: W * 0.16, y: H * 0.13, h: H * 0.15, r: -3 },
-        { x: W * 0.2, y: H * 0.87, h: H * 0.12, r: 2 },
-        { x: W * 0.6, y: H * 0.09, h: H * 0.13, r: 2.5 },
-        { x: W * 0.93, y: H * 0.15, h: H * 0.2, r: -2 },
-        featured[4],
-        featured[5],
+        { x: W * 0.14, y: H * 0.13, h: H * 0.14, r: -3 },
+        { x: W * 0.18, y: H * 0.87, h: H * 0.12, r: 2 },
+        { x: W * 0.36, y: H * 0.11, h: H * 0.13, r: 2.5 },
+        { x: W * 0.33, y: H * 0.88, h: H * 0.12, r: -2 },
+        { x: W * 0.6, y: H * 0.09, h: H * 0.12, r: 1.5 },
+        { x: W * 0.92, y: H * 0.15, h: H * 0.17, r: -2.5 },
+        ...featured.slice(6),
       ];
       photos.forEach((el, i) => {
         el.style.height = `${featured[i].h}px`;
@@ -670,16 +747,18 @@ const chips = [
       section.dataset.progress = p.toFixed(3);
 
       // The title first, lifting away as the first photos arrive
-      const away = ease(seg(p, 0.03, 0.11));
+      const away = ease(seg(p, 0.02, 0.09));
       intro.style.opacity = String(1 - away);
       intro.style.transform = `translate(-50%, calc(-50% - ${away * 60}px))`;
 
-      const step = p < START[1] - 0.02 ? 0 : p < START[2] - 0.02 ? 1 : 2;
+      let step = 0;
+      for (let k = 1; k < START.length; k++) if (p >= START[k] - 0.02) step = k;
       dots.forEach((dot, i) => dot.classList.toggle('is-active', i === step));
 
+      const lastPhase = phases.length - 1;
       phases.forEach((el, k) => {
         const inT = ease(seg(p, START[k] - 0.01, START[k] + 0.05));
-        const outT = k < 2 ? ease(seg(p, START[k + 1] - 0.04, START[k + 1])) : 0;
+        const outT = k < lastPhase ? ease(seg(p, START[k + 1] - 0.04, START[k + 1])) : 0;
         const shown = inT * (1 - outT);
         el.style.opacity = String(shown);
         el.style.transform = `translateY(calc(-50% + ${(1 - inT) * 40 - outT * 40}px))`;
@@ -687,23 +766,24 @@ const chips = [
       });
 
       photos.forEach((el, i) => {
-        const k = Math.floor(i / 2);
-        const j = i % 2;
-        const begin = START[k] + j * 0.05;
-        const raw = seg(p, begin, begin + 0.1);
+        const { k, j } = photoMeta[i];
+        const count = byPhase[k].length;
+        const begin = START[k] + j * (count > 2 ? 0.04 : 0.05);
+        const raw = seg(p, begin, begin + (count > 2 ? 0.09 : 0.1));
         const arrive = flyIn(raw);
-        const settle = k < 2 ? ease(seg(p, START[k + 1] - 0.03, START[k + 1] + 0.08)) : 0;
+        const settle = k < lastPhase ? ease(seg(p, START[k + 1] - 0.03, START[k + 1] + 0.08)) : 0;
         const f = featured[i];
         const r = resting[i];
         // Up from below the screen, tilted and small, to its place; later on to its resting place
         const tx = mix(f.x, r.x, settle);
-        const drift = k < 2 ? Math.max(0, p - (START[k + 1] + 0.08)) * H * -0.25 : 0;
+        const drift = k < lastPhase ? Math.max(0, p - (START[k + 1] + 0.08)) * H * -0.25 : 0;
         const ty = mix(f.y, r.y, settle) + drift;
         const th = mix(f.h, r.h, settle);
         const tr = mix(f.r, r.r, settle);
-        const x = mix(tx + (j ? 1 : -1) * W * 0.12, tx, arrive);
+        const dirX = j === 0 ? -1 : j === 1 ? 1 : 0;
+        const x = mix(tx + dirX * W * 0.12, tx, arrive);
         const y = mix(ty + H * 0.85, ty, arrive);
-        const rot = mix((j ? 1 : -1) * 13, tr, arrive);
+        const rot = mix((j % 2 ? 1 : -1) * 13, tr, arrive);
         const scale = mix(0.65, 1, arrive) * (th / f.h);
         const w = f.h * Number(el.dataset.aspect);
         el.style.transform = `translate3d(${x - w / 2}px, ${y - f.h / 2}px, 0) rotate(${rot}deg) scale(${scale})`;
@@ -712,7 +792,7 @@ const chips = [
       });
 
       chips.forEach((el, i) => {
-        const at = 0.06 + i * 0.11;
+        const at = 0.06 + i * 0.12;
         const t = flyIn(seg(p, at, at + 0.07));
         const x = Number(el.dataset.x) * W;
         const y = Number(el.dataset.y) * H + (1 - t) * 90 - Math.max(0, p - at) * H * (0.12 + (i % 3) * 0.08);
