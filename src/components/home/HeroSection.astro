@@ -872,7 +872,8 @@ const screenText: Record<string, TranslationKey> = {
       }).observe(textBox, { subtree: true, childList: true, characterData: true });
     };
 
-    start().catch(() => {
+    start().catch((err) => {
+      console.error("Hero 3D scene failed to load:", err);
       // If anything goes wrong, the flat version stays in place.
       root.classList.remove('is-live');
     });
