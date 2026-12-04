@@ -3,13 +3,18 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { HDRLoader } from 'three/examples/jsm/loaders/HDRLoader.js';
 import { createHand } from './hand-rig';
-import { APP_FONTS, APP_FONTS_CSS, UW, createAppScreen, type AppState, type AppText } from './app-screen';
+import { UW, createAppScreen, loadAppFonts, type AppState, type AppText } from './app-screen';
 import { createPhoneModel, roundedShape } from './phone-model';
+import { BODY_WORDS, KHMER, TITLE_WORDS, WORDS } from './scene-words';
 
 // The hand is an MPFB 2 / MakeHuman model (CC0), posed and skinned for this site: /models/hand/license.txt
 const handModelUrl = '/models/hand/hand.glb';
 const handGlossUrl = '/models/hand/hand_gloss.webp';
+const handAoUrl = '/models/hand/hand_ao.webp';
+// A real photo studio's light (Poly Haven, CC0): /models/light/license.txt
+const studioLightUrl = '/models/light/studio.hdr';
 
 /** The app's own words for its screens, in the page's language. */
 export type SceneText = AppText;
@@ -21,15 +26,6 @@ export type Frame = {
   hero: { x: number; y: number; w: number; h: number };
   main: { x: number; y: number; w: number; h: number };
 };
-
-const TITLE_WORDS = ['រឿង', 'ព្រេង', '៖', 'ធនញ្ជ័យ'];
-const BODY_WORDS = [
-  'កាលពី', 'ព្រេង', 'នាយ', 'មាន', 'កុមារ', 'ម្នាក់', 'ឈ្មោះធនញ្ជ័យ', 'ជា', 'ក្មេង', 'ឆ្លាតវៃ', 'និង', 'មាន',
-  'ប្រាជ្ញាលើស', 'ក្មេង', 'ដទៃ', '។', 'ធនញ្ជ័យ', 'តែងតែយក', 'ចំណេះ', 'ដឹង', 'និង', 'ប្រាជ្ញា', 'ស្មារតី', 'របស់',
-  'ខ្លួនមកដោះ', 'ស្រាយ', 'បញ្ហា', 'លំបាកៗ', 'ក្នុង', 'ភូមិ', 'និងជួយ', 'ដល់', 'ប្រជាជន', 'ស្លូត', 'ត្រង់', '។',
-];
-const WORDS = [...TITLE_WORDS, ...BODY_WORDS];
-const KHMER = '"Kantumruy Pro", "Noto Sans Khmer", sans-serif';
 
 // Phone size in centimetres.
 // The hand was posed in Blender round a phone exactly this size, so these must not change.
@@ -118,31 +114,15 @@ function woodTexture() {
 }
 
 export async function createPhoneScene(canvas: HTMLCanvasElement, initialText: SceneText) {
-  // The app's fonts (Roboto and Noto Sans Khmer as Android draws them, Suwannaphum for documents), only for
-  // the phone screen, so the rest of the page doesn't wait for them.
-  if (!document.querySelector(`link[href="${APP_FONTS_CSS}"]`)) {
-    const link = document.createElement('link');
-    link.rel = 'stylesheet';
-    link.href = APP_FONTS_CSS;
-    document.head.appendChild(link);
-    await new Promise((resolve) => {
-      link.onload = resolve;
-      link.onerror = resolve;
-      setTimeout(resolve, 4000);
-    });
-  }
-  await Promise.race([
-    // Sample text in both scripts, so the Khmer and Latin parts of each font (separate files) both load
-    Promise.all([`400 20px ${KHMER}`, `700 20px ${KHMER}`, ...APP_FONTS].map((f) => document.fonts.load(f, 'កខគ Aa1'))),
-    new Promise((resolve) => setTimeout(resolve, 4000)),
-  ]).catch(() => undefined);
+  // The app's fonts, plus the printed page's
+  await loadAppFonts([`400 20px ${KHMER}`, `700 20px ${KHMER}`]);
 
   let text = initialText;
 
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = THREE.PCFShadowMap; // softened by the light's shadow.radius
   // Shadows are worked out once per frame and shared by both cameras.
   renderer.shadowMap.autoUpdate = false;
   renderer.setClearColor(0x000000, 0);
@@ -260,12 +240,22 @@ export async function createPhoneScene(canvas: HTMLCanvasElement, initialText: S
   phone.add(screenShade);
 
   try {
-    const [gltf, gloss] = await Promise.all([
+    const texture = (url: string) => new THREE.TextureLoader().loadAsync(url).catch(() => undefined);
+    const [gltf, gloss, ao, studio] = await Promise.all([
       new GLTFLoader().loadAsync(handModelUrl),
-      // Nails, skin shine and thin-skin glow; the hand still shows without it
-      new THREE.TextureLoader().loadAsync(handGlossUrl).catch(() => undefined),
+      // The extras below make the hand and phone look more real; the scene still works without them
+      texture(handGlossUrl),
+      texture(handAoUrl),
+      new HDRLoader().loadAsync(studioLightUrl).catch(() => undefined),
     ]);
-    const rig = createHand(gltf, hand, gloss);
+    let light: THREE.Texture | undefined;
+    if (studio) {
+      studio.mapping = THREE.EquirectangularReflectionMapping;
+      light = pmrem.fromEquirectangular(studio).texture;
+      studio.dispose();
+      phoneModel.setStudioLight(light);
+    }
+    const rig = createHand(gltf, hand, { gloss, ao, light });
     // The wrist turns a little (about 30 degrees) so the forearm comes from the bottom right, like your own arm.
     rig.pointForearm(new THREE.Vector3(0.49, -0.86, -0.11));
     rig.addSleeve(new THREE.MeshStandardMaterial({ color: 0x1e2b4a, roughness: 0.85 }));
